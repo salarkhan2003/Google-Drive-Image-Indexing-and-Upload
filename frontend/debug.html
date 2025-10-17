@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Frontend Issues</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #1a1a1a; color: white; }
+        .test { margin: 10px 0; padding: 15px; border: 1px solid #333; border-radius: 8px; }
+        .success { border-color: #00ff00; background: #001100; }
+        .error { border-color: #ff0000; background: #110000; }
+        button { padding: 12px 24px; margin: 8px; background: #0066cc; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        button:hover { background: #0088ff; }
+        pre { background: #333; padding: 15px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+        .loading { color: #ffaa00; }
+        h1 { color: #00ccff; }
+        h3 { margin-top: 0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Frontend Debug Tool</h1>
+    
+    <div>
+        <button onclick="testGallery()">🖼️ Test Gallery</button>
+        <button onclick="testUpload()">📤 Test Upload</button>
+        <button onclick="testHealth()">❤️ Test Health</button>
+        <button onclick="clearResults()">🗑️ Clear</button>
+    </div>
+    
+    <div id="results"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        
+        function addResult(title, success, data, loading = false) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `test ${loading ? 'loading' : (success ? 'success' : 'error')}`;
+            div.innerHTML = `
+                <h3>${loading ? '⏳' : (success ? '✅' : '❌')} ${title}</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+            results.appendChild(div);
+            return div;
+        }
+        
+        async function testHealth() {
+            const resultDiv = addResult('Health Check', false, 'Testing...', true);
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                const data = await response.json();
+                resultDiv.className = `test ${response.ok ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `
+                    <h3>${response.ok ? '✅' : '❌'} Health Check</h3>
+                    <pre>Status: ${response.status}
+Data: ${JSON.stringify(data, null, 2)}</pre>
+                `;
+            } catch (error) {
+                resultDiv.className = 'test error';
+                resultDiv.innerHTML = `
+                    <h3>❌ Health Check</h3>
+                    <pre>Error: ${error.message}</pre>
+                `;
+            }
+        }
+        
+        async function testGallery() {
+            const resultDiv = addResult('Gallery Test', false, 'Fetching images...', true);
+            try {
+                console.log('🔍 Testing gallery API...');
+                const response = await fetch(`${API_BASE_URL}/images`);
+                const data = await response.json();
+                
+                console.log('📊 Gallery response:', data);
+                
+                const success = response.ok && data.success;
+                resultDiv.className = `test ${success ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `
+                    <h3>${success ? '✅' : '❌'} Gallery Test</h3>
+                    <pre>Status: ${response.status}
+Success: ${data.success}
+Images Count: ${data.images ? data.images.length : 'N/A'}
+Error: ${data.error || 'None'}
+
+Full Response:
+${JSON.stringify(data, null, 2)}</pre>
+                `;
+                
+                // Test image structure if available
+                if (data.images && data.images.length > 0) {
+                    const sampleImage = data.images[0];
+                    console.log('📸 Sample image:', sampleImage);
+                }
+                
+            } catch (error) {
+                console.error('❌ Gallery error:', error);
+                resultDiv.className = 'test error';
+                resultDiv.innerHTML = `
+                    <h3>❌ Gallery Test</h3>
+                    <pre>Network Error: ${error.message}
+This usually means:
+1. Backend is not running
+2. Wrong port (should be 5000)
+3. CORS issues</pre>
+                `;
+            }
+        }
+        
+        async function testUpload() {
+            const resultDiv = addResult('Upload Test', false, 'Testing upload...', true);
+            try {
+                console.log('🚀 Testing upload API...');
+                
+                // First test the mock upload
+                const mockResponse = await fetch(`${API_BASE_URL}/test-upload`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const mockData = await mockResponse.json();
+                
+                console.log('🧪 Mock upload response:', mockData);
+                
+                const success = mockResponse.ok && mockData.success;
+                resultDiv.className = `test ${success ? 'success' : 'error'}`;
+                resultDiv.innerHTML = `
+                    <h3>${success ? '✅' : '❌'} Upload Test (Mock)</h3>
+                    <pre>Status: ${mockResponse.status}
+Success: ${mockData.success}
+Message: ${mockData.message || 'None'}
+Error: ${mockData.error || 'None'}
+
+Full Response:
+${JSON.stringify(mockData, null, 2)}</pre>
+                `;
+                
+            } catch (error) {
+                console.error('❌ Upload error:', error);
+                resultDiv.className = 'test error';
+                resultDiv.innerHTML = `
+                    <h3>❌ Upload Test</h3>
+                    <pre>Error: ${error.message}</pre>
+                `;
+            }
+        }
+        
+        function clearResults() {
+            document.getElementById('results').innerHTML = '';
+        }
+        
+        // Auto-run basic tests
+        window.onload = () => {
+            setTimeout(testHealth, 500);
+            setTimeout(testGallery, 1500);
+        };
+    </script>
+</body>
+</html>

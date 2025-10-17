@@ -1,0 +1,40 @@
+# Git Commands to Push to Repository
+
+# 1. Initialize git repository (if not already done)
+git init
+
+# 2. Add the remote repository
+git remote add origin https://github.com/salarkhan2003/Google-Drive-Image-Indexing-and-Upload.git
+
+# 3. Add all files to staging
+git add .
+
+# 4. Create initial commit
+git commit -m "feat: Complete AI-powered Google Drive image processing platform
+
+✨ Features:
+- Modern React frontend with dark theme and glassmorphism design
+- Express.js backend with TypeScript support
+- Supabase integration for database and storage
+- Google Drive API integration for folder access
+- AI-powered image processing and compression
+- Real-time progress tracking and error handling
+- Comprehensive testing suite and debugging tools
+- Production-ready deployment configuration
+
+🚀 Tech Stack:
+- Frontend: React 18, TypeScript, Tailwind CSS, Vite
+- Backend: Node.js, Express.js, Sharp, Winston
+- Database: Supabase (PostgreSQL)
+- Storage: Supabase Storage
+- APIs: Google Drive API v3
+- Authentication: Google Service Account
+
+📦 Ready for production deployment"
+
+# 5. Push to GitHub
+git branch -M main
+git push -u origin main
+
+# Alternative if repository already exists:
+# git push origin main --force
